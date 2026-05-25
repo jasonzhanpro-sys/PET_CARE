@@ -1,11 +1,25 @@
 "use client";
 
 import { Send } from "lucide-react";
-import { FormEvent, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
 
 type FormState = {
   status: "idle" | "loading" | "success" | "error";
   message: string;
+};
+
+const getDefaultArrivalTime = () => {
+  const target = new Date();
+  target.setDate(target.getDate() + 1);
+  target.setHours(9, 30, 0, 0);
+
+  const year = target.getFullYear();
+  const month = String(target.getMonth() + 1).padStart(2, "0");
+  const day = String(target.getDate()).padStart(2, "0");
+  const hours = String(target.getHours()).padStart(2, "0");
+  const minutes = String(target.getMinutes()).padStart(2, "0");
+
+  return `${year}-${month}-${day}T${hours}:${minutes}`;
 };
 
 export function BookingForm() {
@@ -13,6 +27,7 @@ export function BookingForm() {
     status: "idle",
     message: ""
   });
+  const defaultArrivalTime = useMemo(() => getDefaultArrivalTime(), []);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -32,6 +47,7 @@ export function BookingForm() {
           phone: formData.get("phone"),
           pet: formData.get("pet"),
           service: formData.get("service"),
+          expectedArrival: formData.get("expectedArrival"),
           message: formData.get("message")
         })
       });
@@ -102,6 +118,16 @@ export function BookingForm() {
           </select>
         </label>
       </div>
+      <label className="grid gap-2 text-sm font-bold text-slate-700">
+        期望到店日期
+        <input
+          className="min-h-12 rounded-lg border border-leaf-100 bg-leaf-50/40 px-4 text-base font-medium outline-none transition focus:border-leaf-500 focus:bg-white"
+          defaultValue={defaultArrivalTime}
+          name="expectedArrival"
+          required
+          type="datetime-local"
+        />
+      </label>
       <label className="grid gap-2 text-sm font-bold text-slate-700">
         备注
         <textarea
